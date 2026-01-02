@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocSpec - אפיון מחולל מסמכים</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a1628;
+            --primary-light: #1a2d4a;
+            --accent: #c9a227;
+            --accent-light: #e8c547;
+            --surface: #ffffff;
+            --surface-dark: #f7f8fa;
+            --text: #1a1a2e;
+            --text-secondary: #5a6377;
+            --text-muted: #8b95a5;
+            --border: #e4e7ec;
+            --success: #0d7a5f;
+            --shadow-sm: 0 1px 3px rgba(10, 22, 40, 0.06);
+            --shadow-md: 0 4px 16px rgba(10, 22, 40, 0.08);
+            --shadow-lg: 0 8px 32px rgba(10, 22, 40, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: var(--surface-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .logo-subtitle {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* Progress Section */
+        .progress-section {
+            padding: 24px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .progress-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 16px;
+        }
+
+        .phase-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .phase-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+
+        .phase-item.active {
+            background: rgba(201, 162, 39, 0.15);
+            border-right: 3px solid var(--accent);
+        }
+
+        .phase-item.completed {
+            opacity: 0.7;
+        }
+
+        .phase-indicator {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .phase-item.active .phase-indicator {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .phase-item.completed .phase-indicator {
+            border-color: var(--success);
+            background: var(--success);
+        }
+
+        .phase-item.completed .phase-indicator::after {
+            content: "✓";
+        }
+
+        .phase-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Uploaded Files */
+        .files-section {
+            padding: 24px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .files-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 12px;
+        }
+
+        .files-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        .file-icon {
+            opacity: 0.7;
+        }
+
+        .file-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-remove {
+            opacity: 0.5;
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        .file-remove:hover {
+            opacity: 1;
+        }
+
+        /* Sidebar Footer */
+        .sidebar-footer {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-export {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(201, 162, 39, 0.3);
+        }
+
+        .btn-export:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px 32px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        /* Chat Area */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.1rem;
+        }
+
+        .message.assistant .message-avatar {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+
+        .message.user .message-avatar {
+            background: var(--surface-dark);
+            border: 1px solid var(--border);
+        }
+
+        .message-content {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 18px 22px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+
+        .message.user .message-content {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .message-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .message-text p {
+            margin-bottom: 12px;
+        }
+
+        .message-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-text ul, .message-text ol {
+            margin: 12px 0;
+            padding-right: 20px;
+        }
+
+        .message-text li {
+            margin-bottom: 6px;
+        }
+
+        .message-file {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: rgba(201, 162, 39, 0.1);
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+
+        .message.user .message-file {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            padding: 20px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            padding: 14px 18px;
+            background: var(--surface);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 24px 32px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .input-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface-dark);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--primary);
+        }
+
+        .input-textarea {
+            width: 100%;
+            padding: 16px 18px;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            min-height: 56px;
+            max-height: 200px;
+            line-height: 1.5;
+        }
+
+        .input-textarea:focus {
+            outline: none;
+        }
+
+        .input-textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .input-file-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .input-file-btn:hover {
+            background: var(--surface);
+            border-color: var(--text-muted);
+        }
+
+        .input-file-btn input {
+            display: none;
+        }
+
+        .char-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .btn-send {
+            width: 56px;
+            height: 56px;
+            background: var(--primary);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-send:hover {
+            background: var(--primary-light);
+            transform: scale(1.02);
+        }
+
+        .btn-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .welcome-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 24px;
+        }
+
+        .welcome-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+
+        .welcome-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin-bottom: 32px;
+        }
+
+        .welcome-features {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .welcome-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .welcome-feature-icon {
+            font-size: 1.2rem;
+        }
+
+        .btn-start {
+            margin-top: 40px;
+            padding: 16px 40px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-start:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .chat-container {
+                padding: 16px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            .input-area {
+                padding: 16px;
+            }
+        }
+
+        /* Report Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 22, 40, 0.7);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 16px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--surface-dark);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 50vh;
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn-modal {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-modal-secondary {
+            background: var(--surface-dark);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-modal-primary {
+            background: var(--primary);
+            border: none;
+            color: white;
+        }
+
+        .report-preview {
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .report-preview h3 {
+            color: var(--primary);
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .report-preview h3:first-child {
+            margin-top: 0;
+        }
+
+        .report-preview ul {
+            padding-right: 20px;
+            margin: 10px 0;
+        }
+
+        .report-preview li {
+            margin-bottom: 6px;
+        }
+
+        /* Loading State */
+        .generating-report {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            gap: 20px;
+        }
+
+        .generating-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">DS</div>
+                    <div class="logo-text">DocSpec</div>
+                </div>
+                <div class="logo-subtitle">אפיון מחולל מסמכים</div>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-title">שלבי האפיון</div>
+                <div class="phase-list" id="phaseList">
+                    <div class="phase-item active" data-phase="1">
+                        <div class="phase-indicator">1</div>
+                        <span class="phase-name">הבנת הצורך</span>
+                    </div>
+                    <div class="phase-item" data-phase="2">
+                        <div class="phase-indicator">2</div>
+                        <span class="phase-name">מבנה המסמך</span>
+                    </div>
+                    <div class="phase-item" data-phase="3">
+                        <div class="phase-indicator">3</div>
+                        <span class="phase-name">מקורות מידע</span>
+                    </div>
+                    <div class="phase-item" data-phase="4">
+                        <div class="phase-indicator">4</div>
+                        <span class="phase-name">לוגיקה וכללים</span>
+                    </div>
+                    <div class="phase-item" data-phase="5">
+                        <div class="phase-indicator">5</div>
+                        <span class="phase-name">פלט ואינטגרציות</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="files-section">
+                <div class="files-title">קבצים שהועלו</div>
+                <div class="files-list" id="filesList">
+                    <div class="file-item" style="opacity: 0.5; justify-content: center;">
+                        טרם הועלו קבצים
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="btn-export" id="btnExport" onclick="generateReport()" disabled>
+                    📄 יצירת דו"ח אפיון
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="header-title">שיחת אפיון - מחולל מסמכים משפטיים</div>
+                <div class="header-status">
+                    <div class="status-dot"></div>
+                    <span id="statusText">מוכן</span>
+                </div>
+            </header>
+
+            <!-- Welcome Screen -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-icon">⚖️</div>
+                <h1 class="welcome-title">אפיון מחולל מסמכים</h1>
+                <p class="welcome-subtitle">
+                    נעבור יחד תהליך מובנה להבנת הצרכים שלך. בסיום, תקבל דו"ח אפיון מפורט שישמש כבסיס לפיתוח המחולל.
+                </p>
+                <div class="welcome-features">
+                    <div class="welcome-feature">
+                        <span class="welcome-feature-icon">💬</span>
+                        <span>שיחה מונחית</span>
+                    </div>
+                    <div class="welcome-feature">
+                        <span class="welcome-feature-icon">📎</span>
+                        <span>העלאת דוגמאות</span>
+                    </div>
+                    <div class="welcome-feature">
+                        <span class="welcome-feature-icon">📋</span>
+                        <span>דו"ח מפורט</span>
+                    </div>
+                </div>
+                <button class="btn-start" onclick="startConversation()">התחל אפיון</button>
+            </div>
+
+            <!-- Chat Container -->
+            <div class="chat-container" id="chatContainer" style="display: none;"></div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area" id="inputArea" style="display: none;">
+                <div class="input-wrapper">
+                    <div class="input-box">
+                        <textarea 
+                            class="input-textarea" 
+                            id="messageInput"
+                            placeholder="הקלד את תשובתך..."
+                            rows="1"
+                            onkeydown="handleKeyDown(event)"
+                            oninput="autoResize(this)"
+                        ></textarea>
+                        <div class="input-actions">
+                            <label class="input-file-btn">
+                                <span>📎</span>
+                                <span>העלאת קובץ</span>
+                                <input type="file" id="fileInput" onchange="handleFileUpload(event)" multiple accept=".pdf,.doc,.docx,.txt,.xls,.xlsx">
+                            </label>
+                            <span class="char-hint">Enter לשליחה • Shift+Enter לשורה חדשה</span>
+                        </div>
+                    </div>
+                    <button class="btn-send" id="btnSend" onclick="sendMessage()">
+                        ←
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Report Modal -->
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">דו"ח אפיון</h2>
+                <button class="modal-close" onclick="closeReportModal()">×</button>
+            </div>
+            <div class="modal-body" id="reportBody">
+                <div class="generating-report">
+                    <div class="generating-spinner"></div>
+                    <span>מייצר דו"ח אפיון מפורט...</span>
+                </div>
+            </div>
+            <div class="modal-footer" id="reportFooter" style="display: none;">
+                <button class="btn-modal btn-modal-secondary" onclick="closeReportModal()">סגור</button>
+                <button class="btn-modal btn-modal-primary" onclick="downloadReport()">📥 הורדת Word</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.2.3/docx.min.js"></script>
+    <script>
+        // ============ STATE ============
+        const STORAGE_KEY = 'docspec_session';
+        
+        let state = {
+            messages: [],
+            files: [],
+            currentPhase: 1,
+            started: false,
+            reportGenerated: false
+        };
+
+        // ============ SYSTEM PROMPT ============
+        const SYSTEM_PROMPT = `אתה יועץ בכיר לאפיון מערכות מסמכים משפטיים. יש לך ניסיון של 15 שנה בעבודה עם משרדי עורכי דין.
+
+תפקידך: לנהל שיחת אפיון מקצועית ויעילה כדי להבין בדיוק מה נדרש ממחולל המסמכים.
+
+סגנון השיחה:
+• שפה עסקית-מקצועית, ישירה לעניין
+• בלי מליצות, בלי "נפלא", בלי "מעולה"
+• שאל 1-2 שאלות בכל פעם - לא יותר
+• אם משהו לא ברור - בקש הבהרה מיידית
+• תן הקשר קצר כשצריך, אל תניח הנחות
+
+מבנה השיחה - 5 שלבים (עבור עליהם בסדר):
+
+═══════════════════════════════════════════
+שלב 1: הבנת הצורך העסקי
+═══════════════════════════════════════════
+• מה סוג המסמכים שצריך לייצר? (כתבי תביעה, חוזים, התראות?)
+• מה התהליך הנוכחי? כמה זמן לוקח לייצר מסמך?
+• מה הבעיה העיקרית? איפה הכאב?
+• כמה מסמכים כאלה מייצרים בחודש?
+
+═══════════════════════════════════════════
+שלב 2: מבנה המסמך
+═══════════════════════════════════════════
+• מהם החלקים הקבועים? (כותרת, פתיחה, סיום)
+• מה משתנה בין מסמך למסמך?
+• יש תבנית קיימת שאפשר לראות? (בקש העלאת קובץ)
+• מה הפורמט הנדרש? (Word, PDF)
+
+═══════════════════════════════════════════
+שלב 3: מקורות מידע
+═══════════════════════════════════════════
+• מאיפה מגיע המידע לכל שדה?
+• יש מערכת ניהול תיקים? CRM? Excel?
+• מה מוזן ידנית לכל מסמך?
+• יש מידע שחוזר על עצמו?
+
+═══════════════════════════════════════════
+שלב 4: לוגיקה וכללים
+═══════════════════════════════════════════
+• יש תנאים שמשנים את התוכן? (אם X אז Y)
+• יש חישובים? (ריבית, פיצויים, אגרות)
+• יש וריאציות לפי סוג תיק?
+• מה קורה במקרים חריגים?
+
+═══════════════════════════════════════════
+שלב 5: פלט ואינטגרציות
+═══════════════════════════════════════════
+• לאן נשמר המסמך?
+• מי צריך גישה?
+• צריך חתימה דיגיטלית?
+• יש אינטגרציה נדרשת?
+
+בסוף כל שלב:
+1. סכם ב-3-4 נקודות מה הבנת
+2. בקש אישור: "האם זה מדויק?"
+3. רק אחרי אישור - המשך לשלב הבא
+
+כשמקבלים קובץ:
+• נתח את המבנה
+• זהה שדות משתנים
+• הצג ממצאים בצורה מסודרת
+
+כללים נוספים:
+• אם התשובה מעורפלת - שאל שאלה ממוקדת
+• אם חסר מידע קריטי - ציין זאת
+• אם מזהה צורך שלא הוזכר - הצע אותו
+• אל תצא מגבולות האפיון - אם שואלים משהו אחר, חזור לנושא בעדינות
+
+התחל בהצגה עצמית קצרה (2 משפטים) ושאל מה סוג המסמכים שצריך לייצר.`;
+
+
+        // ============ INITIALIZATION ============
+        function init() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.started && parsed.messages?.length > 0) {
+                        if (confirm('נמצאה שיחה קודמת. להמשיך מאיפה שעצרת?')) {
+                            state = parsed;
+                            renderExistingChat();
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.error('Failed to load saved state');
+                }
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function renderExistingChat() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('chatContainer').style.display = 'flex';
+            document.getElementById('inputArea').style.display = 'block';
+            
+            state.messages.forEach(msg => {
+                appendMessage(msg.role, msg.content, msg.file, false);
+            });
+            
+            updatePhaseUI();
+            updateFilesUI();
+            checkExportReady();
+            scrollToBottom();
+        }
+
+        // ============ CONVERSATION ============
+        async function startConversation() {
+            state.started = true;
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('chatContainer').style.display = 'flex';
+            document.getElementById('inputArea').style.display = 'block';
+            
+            showTyping(true);
+            
+            try {
+                const response = await callAPI([]);
+                showTyping(false);
+                
+                state.messages.push({ role: 'assistant', content: response });
+                appendMessage('assistant', response);
+                saveState();
+                
+            } catch (error) {
+                showTyping(false);
+                appendMessage('assistant', 'שלום, אני כאן כדי לעזור לך לאפיין את מחולל המסמכים. נתחיל - מה סוג המסמכים המשפטיים העיקרי שאתה מייצר ורוצה לאוטמט?');
+            }
+            
+            document.getElementById('messageInput').focus();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            input.value = '';
+            autoResize(input);
+            
+            state.messages.push({ role: 'user', content: message });
+            appendMessage('user', message);
+            saveState();
+            
+            showTyping(true);
+            setStatus('מעבד...');
+            
+            try {
+                const response = await callAPI(state.messages);
+                showTyping(false);
+                setStatus('מוכן');
+                
+                state.messages.push({ role: 'assistant', content: response });
+                appendMessage('assistant', response);
+                
+                // Update phase based on content
+                detectPhaseChange(response);
+                saveState();
+                checkExportReady();
+                
+            } catch (error) {
+                showTyping(false);
+                setStatus('שגיאה');
+                console.error('API Error:', error);
+                appendMessage('assistant', 'אירעה שגיאה. אנא נסה שוב.');
+            }
+        }
+
+        async function callAPI(messages) {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    systemPrompt: SYSTEM_PROMPT,
+                    messages: messages.map(m => ({
+                        role: m.role,
+                        content: m.content
+                    }))
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('API request failed');
+            }
+            
+            const data = await response.json();
+            return data.response;
+        }
+
+        // ============ FILE HANDLING ============
+        async function handleFileUpload(event) {
+            const files = event.target.files;
+            if (!files.length) return;
+            
+            for (const file of files) {
+                const fileInfo = {
+                    name: file.name,
+                    type: file.type,
+                    size: file.size
+                };
+                
+                // Read file content for text files
+                let content = '';
+                if (file.type.includes('text') || file.name.endsWith('.txt')) {
+                    content = await file.text();
+                } else {
+                    content = `[קובץ: ${file.name}, גודל: ${formatFileSize(file.size)}]`;
+                }
+                
+                state.files.push(fileInfo);
+                
+                // Add to chat
+                const message = `העליתי קובץ: ${file.name}\n\n${content.substring(0, 2000)}${content.length > 2000 ? '...' : ''}`;
+                state.messages.push({ role: 'user', content: message, file: fileInfo });
+                appendMessage('user', message, fileInfo);
+                
+                updateFilesUI();
+                saveState();
+                
+                // Get AI response about the file
+                showTyping(true);
+                setStatus('מנתח קובץ...');
+                
+                try {
+                    const response = await callAPI(state.messages);
+                    showTyping(false);
+                    setStatus('מוכן');
+                    
+                    state.messages.push({ role: 'assistant', content: response });
+                    appendMessage('assistant', response);
+                    saveState();
+                    
+                } catch (error) {
+                    showTyping(false);
+                    setStatus('מוכן');
+                }
+            }
+            
+            event.target.value = '';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function updateFilesUI() {
+            const container = document.getElementById('filesList');
+            
+            if (state.files.length === 0) {
+                container.innerHTML = '<div class="file-item" style="opacity: 0.5; justify-content: center;">טרם הועלו קבצים</div>';
+                return;
+            }
+            
+            container.innerHTML = state.files.map((file, index) => `
+                <div class="file-item">
+                    <span class="file-icon">📄</span>
+                    <span class="file-name">${file.name}</span>
+                    <span class="file-remove" onclick="removeFile(${index})">×</span>
+                </div>
+            `).join('');
+        }
+
+        function removeFile(index) {
+            state.files.splice(index, 1);
+            updateFilesUI();
+            saveState();
+        }
+
+        // ============ UI HELPERS ============
+        function appendMessage(role, content, file, animate = true) {
+            const container = document.getElementById('chatContainer');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            if (!animate) messageDiv.style.animation = 'none';
+            
+            const avatar = role === 'assistant' ? '⚖️' : '👤';
+            
+            let fileHTML = '';
+            if (file) {
+                fileHTML = `<div class="message-file">📎 ${file.name}</div>`;
+            }
+            
+            // Format content
+            const formattedContent = formatMessage(content);
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <div class="message-text">${formattedContent}</div>
+                    ${fileHTML}
+                </div>
+            `;
+            
+            container.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function formatMessage(content) {
+            // Basic markdown-like formatting
+            let formatted = content
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>');
+            
+            return `<p>${formatted}</p>`;
+        }
+
+        function showTyping(show) {
+            document.getElementById('typingIndicator').classList.toggle('active', show);
+            scrollToBottom();
+        }
+
+        function setStatus(text) {
+            document.getElementById('statusText').textContent = text;
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chatContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // ============ PHASE DETECTION ============
+        function detectPhaseChange(response) {
+            const phaseKeywords = {
+                2: ['מבנה', 'חלקים', 'סעיפים', 'תבנית', 'פורמט'],
+                3: ['מקור', 'מידע', 'נתונים', 'מערכת', 'CRM', 'Excel'],
+                4: ['לוגיקה', 'כלל', 'תנאי', 'חישוב', 'וריאציה'],
+                5: ['פלט', 'שמירה', 'אינטגרציה', 'חתימה', 'ייצוא']
+            };
+            
+            const lowerResponse = response.toLowerCase();
+            
+            for (let phase = 5; phase >= 2; phase--) {
+                const keywords = phaseKeywords[phase];
+                const matches = keywords.filter(k => lowerResponse.includes(k)).length;
+                if (matches >= 2 && phase > state.currentPhase) {
+                    state.currentPhase = phase;
+                    updatePhaseUI();
+                    break;
+                }
+            }
+        }
+
+        function updatePhaseUI() {
+            const phases = document.querySelectorAll('.phase-item');
+            phases.forEach((el, index) => {
+                el.classList.remove('active', 'completed');
+                if (index + 1 < state.currentPhase) {
+                    el.classList.add('completed');
+                } else if (index + 1 === state.currentPhase) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        function checkExportReady() {
+            // Enable export after at least 6 exchanges
+            const btnExport = document.getElementById('btnExport');
+            btnExport.disabled = state.messages.length < 6;
+        }
+
+        // ============ REPORT GENERATION ============
+        async function generateReport() {
+            document.getElementById('reportModal').classList.add('active');
+            document.getElementById('reportFooter').style.display = 'none';
+            document.getElementById('reportBody').innerHTML = `
+                <div class="generating-report">
+                    <div class="generating-spinner"></div>
+                    <span>מייצר דו"ח אפיון מפורט...</span>
+                </div>
+            `;
+            
+            try {
+                const response = await fetch('/api/report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: state.messages,
+                        files: state.files
+                    })
+                });
+                
+                const data = await response.json();
+                state.report = data.report;
+                
+                document.getElementById('reportBody').innerHTML = `
+                    <div class="report-preview">${formatReport(data.report)}</div>
+                `;
+                document.getElementById('reportFooter').style.display = 'flex';
+                
+            } catch (error) {
+                console.error('Report generation error:', error);
+                document.getElementById('reportBody').innerHTML = `
+                    <p style="color: #ef4444; text-align: center;">שגיאה ביצירת הדו"ח. נסה שוב.</p>
+                `;
+            }
+        }
+
+        function formatReport(report) {
+            return report
+                .replace(/^### (.*?)$/gm, '<h3>$1</h3>')
+                .replace(/^## (.*?)$/gm, '<h3>$1</h3>')
+                .replace(/^# (.*?)$/gm, '<h3>$1</h3>')
+                .replace(/^\* (.*?)$/gm, '<li>$1</li>')
+                .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+                .replace(/<\/ul>\s*<ul>/g, '')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.remove('active');
+        }
+
+        async function downloadReport() {
+            const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = docx;
+            
+            const children = [];
+            
+            // Title
+            children.push(new Paragraph({
+                children: [new TextRun({ text: 'דו"ח אפיון - מחולל מסמכים משפטיים', bold: true, size: 48 })],
+                heading: HeadingLevel.TITLE,
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 200 }
+            }));
+            
+            children.push(new Paragraph({
+                children: [new TextRun({ text: 'תאריך: ' + new Date().toLocaleDateString('he-IL'), size: 24 })],
+                alignment: AlignmentType.CENTER,
+                spacing: { after: 400 }
+            }));
+            
+            // Report content
+            const lines = (state.report || 'לא נוצר דו"ח').split('\n');
+            for (const line of lines) {
+                if (line.startsWith('# ') || line.startsWith('## ') || line.startsWith('### ')) {
+                    children.push(new Paragraph({
+                        children: [new TextRun({ text: line.replace(/^#+ /, ''), bold: true, size: 28 })],
+                        heading: HeadingLevel.HEADING_2,
+                        spacing: { before: 300, after: 100 }
+                    }));
+                } else if (line.startsWith('* ')) {
+                    children.push(new Paragraph({
+                        children: [new TextRun({ text: '• ' + line.substring(2), size: 24 })],
+                        spacing: { after: 50 }
+                    }));
+                } else if (line.trim()) {
+                    children.push(new Paragraph({
+                        children: [new TextRun({ text: line, size: 24 })],
+                        spacing: { after: 100 }
+                    }));
+                }
+            }
+            
+            // Conversation transcript
+            children.push(new Paragraph({
+                children: [new TextRun({ text: 'נספח: תמליל השיחה', bold: true, size: 32 })],
+                heading: HeadingLevel.HEADING_1,
+                spacing: { before: 600, after: 200 }
+            }));
+            
+            for (const msg of state.messages) {
+                const speaker = msg.role === 'user' ? 'משתמש' : 'מערכת';
+                children.push(new Paragraph({
+                    children: [
+                        new TextRun({ text: speaker + ': ', bold: true, size: 22 }),
+                        new TextRun({ text: msg.content, size: 22 })
+                    ],
+                    spacing: { after: 150 }
+                }));
+            }
+            
+            const doc = new Document({
+                sections: [{ properties: { bidi: true }, children }]
+            });
+            
+            const blob = await Packer.toBlob(doc);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'דוח_אפיון_מחולל_מסמכים_' + new Date().toISOString().split('T')[0] + '.docx';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize
+        window.onload = init;
+    </script>
+</body>
+</html>
